@@ -1,0 +1,38 @@
+name: API automation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contract-and-generation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm test
+      - run: node dist/src/cli.js --config pipeline.config.json --adapter javascript --output generated-tests
+      - run: node dist/src/cli.js --config pipeline.config.json --adapter java --output generated-tests-java
+      - run: mvn -B -f generated-tests-java/pom.xml test-compile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-test-results
+          path: |
+            generated-tests/**
+            generated-tests-java/GeneratedApiTests.java
+            generated-tests-java/pipeline-report.json
+            generated-tests-java/pom.xml
+          if-no-files-found: warn

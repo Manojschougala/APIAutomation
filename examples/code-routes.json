@@ -1,0 +1,7 @@
+{
+  "routes": [
+    { "method": "GET", "path": "/pets" },
+    { "method": "GET", "path": "/pets/{petId}" },
+    { "method": "POST", "path": "/pets" }
+  ]
+}
