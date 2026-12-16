@@ -1,0 +1,48 @@
+{
+  "target": {
+    "name": "local-demo",
+    "environment": "local",
+    "baseUrl": "http://127.0.0.1:8080",
+    "allowedHosts": ["127.0.0.1"],
+    "allowLiveExecution": false,
+    "maxRequests": 20,
+    "requestsPerMinute": 10,
+    "timeoutMs": 3000
+  },
+  "contract": {
+    "openApiFile": "examples/petstore.openapi.json",
+    "codeRoutesFile": "examples/code-routes.json",
+    "requirementsFile": "examples/api-requirements.md",
+    "staleAfterDays": 90
+  },
+  "exploration": {
+    "maxCases": 10,
+    "authCases": [],
+    "parameterValues": {
+      "getPet": {
+        "petId": [{ "value": "demo-pet" }]
+      },
+      "listPets": {
+        "limit": [
+          { "value": "1" },
+          { "value": "50" },
+          { "value": "51", "expectedStatus": 400 }
+        ]
+      }
+    }
+  },
+  "data": {
+    "entities": [
+      { "id": "owner", "example": { "name": "example" } },
+      { "id": "pet", "dependsOn": ["owner"], "schemaRef": "Pet", "example": { "name": "example-pet" } }
+    ]
+  },
+  "classification": {
+    "smokeOperationIds": ["listPets"]
+  },
+  "ai": {
+    "tokenSensitiveOperationIds": [],
+    "allowLiveTokens": false
+  },
+  "metrics": {}
+}
